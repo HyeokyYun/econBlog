@@ -16,9 +16,10 @@ for (const post of all) {
 }
 const years = [...byYear.keys()].sort((a, b) => b - a);
 ---
-<BaseLayout title="주간 경제 노트 — 2023~2026 경제·증시 정리">
+<BaseLayout title="에드의 경제 ABC — 주간 경제·증시 칼럼">
   <p style="color:#666;">
-    2023년부터 2026년 현재까지, 국내외 경제·주가·증권에 영향을 준 이슈를 매주 한 편으로 정리합니다.
+    <strong>에드의 경제 ABC</strong>는 2023년부터 매주, 국내외 경제와 주가·증권을 움직인 이슈를
+    칼럼 한 편으로 쉽게 풀어드립니다.
   </p>
 
   {all.length === 0 && <p>아직 발행된 글이 없습니다.</p>}
