@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# build output
+blog/dist/
+blog/.astro/
+
+# logs
+*.log
+npm-debug.log*
+
+# environment
+.env
+.env.production
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

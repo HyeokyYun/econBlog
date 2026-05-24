@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase, keywordSlug } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('posts'))
+    .filter((p) => import.meta.env.PROD ? !p.data.draft : true);
+
+  const map = new Map<string, { label: string; posts: typeof all }>();
+  for (const post of all) {
+    for (const kw of post.data.keywords) {
+      const slug = keywordSlug(kw);
+      if (!map.has(slug)) map.set(slug, { label: kw, posts: [] });
+      map.get(slug)!.posts.push(post);
+    }
+  }
+
+  return [...map.entries()].map(([slug, { label, posts }]) => ({
+    params: { keyword: slug },
+    props: {
+      label,
+      posts: posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()),
+    },
+  }));
+}
+
+const { label, posts } = Astro.props;
+---
+<BaseLayout title={`#${label} — 주간 경제 노트`}>
+  <h1>#{label}</h1>
+  <p style="color:#666;">이 키워드가 포함된 글 {posts.length}편</p>
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li>
+        <h2><a href={withBase(`/posts/${post.id}`)}>{post.data.title}</a></h2>
+        <div class="meta">{post.data.period}</div>
+        <p class="summary">{post.data.summary}</p>
+      </li>
+    ))}
+  </ul>
+  <p style="margin-top:2rem;"><a href={withBase('/keywords')}>← 전체 키워드</a></p>
+</BaseLayout>

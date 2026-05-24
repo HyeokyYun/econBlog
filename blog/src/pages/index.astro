@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase, keywordSlug } from '../utils/url';
+
+const all = (await getCollection('posts'))
+  .filter((p) => import.meta.env.PROD ? !p.data.draft : true)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+// 연도별 그룹화
+const byYear = new Map<number, typeof all>();
+for (const post of all) {
+  const y = post.data.year;
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(post);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+---
+<BaseLayout title="주간 경제 노트 — 2023~2026 경제·증시 정리">
+  <p style="color:#666;">
+    2023년부터 2026년 현재까지, 국내외 경제·주가·증권에 영향을 준 이슈를 매주 한 편으로 정리합니다.
+  </p>
+
+  {all.length === 0 && <p>아직 발행된 글이 없습니다.</p>}
+
+  {years.map((year) => (
+    <section>
+      <h2 class="year-heading">{year}년</h2>
+      <ul class="post-list">
+        {byYear.get(year)!.map((post) => (
+          <li>
+            <h2><a href={withBase(`/posts/${post.id}`)}>{post.data.title}</a></h2>
+            <div class="meta">{post.data.period}</div>
+            <p class="summary">{post.data.summary}</p>
+            <div class="keywords">
+              {post.data.keywords.map((kw) => (
+                <a class="chip" href={withBase(`/keywords/${keywordSlug(kw)}`)}>#{kw}</a>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</BaseLayout>

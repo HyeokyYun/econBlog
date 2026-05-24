@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase, keywordSlug } from '../../utils/url';
+
+const all = (await getCollection('posts'))
+  .filter((p) => import.meta.env.PROD ? !p.data.draft : true);
+
+// 키워드별 글 수 집계
+const counts = new Map<string, number>();
+for (const post of all) {
+  for (const kw of post.data.keywords) {
+    counts.set(kw, (counts.get(kw) ?? 0) + 1);
+  }
+}
+const keywords = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
+---
+<BaseLayout title="키워드 — 주간 경제 노트">
+  <h1>키워드</h1>
+  {keywords.length === 0 && <p>아직 키워드가 없습니다.</p>}
+  <div class="keywords">
+    {keywords.map(([kw, n]) => (
+      <a class="chip" href={withBase(`/keywords/${keywordSlug(kw)}`)}>#{kw} ({n})</a>
+    ))}
+  </div>
+</BaseLayout>

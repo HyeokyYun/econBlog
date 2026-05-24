@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = '2023~2026 국내외 경제·증시 주간 정리' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const withBase = (p: string) => (base.replace(/\/$/, '') + '/' + p.replace(/^\//, '')).replace(/\/$/, '') || '/';
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site">
+      <div class="container">
+        <a class="brand" href={withBase('/')}>주간 경제 노트</a>
+        <nav>
+          <a href={withBase('/')}>전체 글</a>
+          <a href={withBase('/keywords')}>키워드</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <slot />
+    </main>
+    <footer class="site">
+      <div class="container">
+        2023~2026 국내외 경제·주가·증권 주간 이슈 정리 · WebSearch 기반 정리
+      </div>
+    </footer>
+  </body>
+</html>
