@@ -108,3 +108,81 @@ article.post blockquote {
 article.post table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 article.post th, article.post td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; text-align: left; }
 article.post img { max-width: 100%; }
+
+/* 인덱스 페이지 2단 레이아웃 */
+.page-layout {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.year-nav { position: sticky; top: 1.5rem; }
+
+.nav-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+
+.year-nav details { margin-bottom: 0.3rem; }
+
+.year-nav summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 4px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  user-select: none;
+}
+.year-nav summary::-webkit-details-marker { display: none; }
+
+.year-nav summary .arrow::before {
+  content: '▶';
+  font-size: 0.65rem;
+  transition: transform 0.2s;
+  color: var(--muted);
+  display: inline-block;
+}
+.year-nav details[open] summary .arrow::before { transform: rotate(90deg); }
+.year-nav summary:hover { background: var(--chip-bg); color: var(--accent); }
+
+.year-nav .count {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+.year-nav ul {
+  list-style: none;
+  padding: 0.2rem 0 0.4rem 1rem;
+  margin: 0;
+  border-left: 2px solid var(--border);
+  margin-left: 0.9rem;
+}
+.year-nav ul li { margin: 0.15rem 0; }
+.year-nav ul a {
+  font-size: 0.82rem;
+  color: var(--fg);
+  text-decoration: none;
+  display: block;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  line-height: 1.4;
+}
+.year-nav ul a:hover { color: var(--accent); background: var(--chip-bg); }
+
+.lead { color: var(--muted); font-size: 0.95rem; margin: 0 0 1.5rem; }
+
+@media (max-width: 720px) {
+  .page-layout { grid-template-columns: 1fr; }
+  .year-nav { position: static; }
+}

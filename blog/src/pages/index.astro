@@ -7,7 +7,6 @@ const all = (await getCollection('posts'))
   .filter((p) => import.meta.env.PROD ? !p.data.draft : true)
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 
-// 연도별 그룹화
 const byYear = new Map<number, typeof all>();
 for (const post of all) {
   const y = post.data.year;
@@ -15,32 +14,69 @@ for (const post of all) {
   byYear.get(y)!.push(post);
 }
 const years = [...byYear.keys()].sort((a, b) => b - a);
+const maxYear = years[0];
+
+// 사이드바용 축약 제목: " — " 앞까지만
+const shortTitle = (title: string) => title.split(' — ')[0];
 ---
+
+<style>
+  /* 인덱스 페이지만 넓게 */
+  :global(main.container) { max-width: 1120px; }
+</style>
+
 <BaseLayout title="에드의 경제 ABC — 주간 경제·증시 칼럼">
-  <p style="color:#666;">
-    <strong>에드의 경제 ABC</strong>는 2023년부터 매주, 국내외 경제와 주가·증권을 움직인 이슈를
-    칼럼 한 편으로 쉽게 풀어드립니다.
-  </p>
+  <div class="page-layout">
 
-  {all.length === 0 && <p>아직 발행된 글이 없습니다.</p>}
-
-  {years.map((year) => (
-    <section>
-      <h2 class="year-heading">{year}년</h2>
-      <ul class="post-list">
-        {byYear.get(year)!.map((post) => (
-          <li>
-            <h2><a href={withBase(`/posts/${post.id}`)}>{post.data.title}</a></h2>
-            <div class="meta">{post.data.period}</div>
-            <p class="summary">{post.data.summary}</p>
-            <div class="keywords">
-              {post.data.keywords.map((kw) => (
-                <a class="chip" href={withBase(`/keywords/${keywordSlug(kw)}`)}>#{kw}</a>
+    <!-- 사이드바: 연도별 드롭다운 -->
+    <aside>
+      <nav class="year-nav">
+        <p class="nav-label">연도별 보기</p>
+        {years.map((year) => (
+          <details open={year === maxYear || undefined}>
+            <summary>
+              <span class="arrow"></span>
+              {year}년
+              <span class="count">{byYear.get(year)!.length}편</span>
+            </summary>
+            <ul>
+              {byYear.get(year)!.map((post) => (
+                <li>
+                  <a href={withBase(`/posts/${post.id}`)}>{shortTitle(post.data.title)}</a>
+                </li>
               ))}
-            </div>
-          </li>
+            </ul>
+          </details>
         ))}
-      </ul>
-    </section>
-  ))}
+      </nav>
+    </aside>
+
+    <!-- 메인: 연도별 글 목록 -->
+    <div class="main-content">
+      <p class="lead">매주 경제 이슈 정리</p>
+
+      {all.length === 0 && <p>아직 발행된 글이 없습니다.</p>}
+
+      {years.map((year) => (
+        <section id={`year-${year}`}>
+          <h2 class="year-heading">{year}년</h2>
+          <ul class="post-list">
+            {byYear.get(year)!.map((post) => (
+              <li>
+                <h2><a href={withBase(`/posts/${post.id}`)}>{post.data.title}</a></h2>
+                <div class="meta">{post.data.period}</div>
+                <p class="summary">{post.data.summary}</p>
+                <div class="keywords">
+                  {post.data.keywords.map((kw) => (
+                    <a class="chip" href={withBase(`/keywords/${keywordSlug(kw)}`)}>#{kw}</a>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+  </div>
 </BaseLayout>
