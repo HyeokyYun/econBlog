@@ -4,7 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase, keywordSlug } from '../../utils/url';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
+  const posts = (await getCollection('posts'))
+    .filter((p) => import.meta.env.PROD ? !p.data.draft : true);
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
