@@ -6,7 +6,7 @@ import { defineConfig } from 'astro/config';
 //  - base: '/<repo-name>'   (User/Org 페이지면 '/')
 // 예) 사용자명 amplab, 저장소 econBlog → site, base 아래와 같이.
 export default defineConfig({
-  site: 'https://amplab.github.io',
+  site: 'https://HyeokyYun.github.io',
   base: '/econBlog',
   trailingSlash: 'ignore',
 });
