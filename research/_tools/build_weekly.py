@@ -20,19 +20,25 @@ def load_fred(name):
         pass
     return out
 
-def load_yahoo(name):
+def load_yahoo_daily(name, year):
+    """일별 ^KS11/^KQ11 → KST 날짜 기준 ISO주 마지막 거래일 종가.
+    (주의: 1wk 봉은 월요일=KST 00:00=UTC 일요일로 binning이 한 주 당겨지는 버그가 있어
+     반드시 일별 데이터 + KST(+9h) 보정으로 주간 종가를 계산한다.)"""
     out = {}
-    with open(DIR+name+"_wk.json") as f:
+    path = DIR+f"{name}_{year}_daily.json"
+    with open(path) as f:
         res = json.load(f)["chart"]["result"][0]
     for t, c in zip(res["timestamp"], res["indicators"]["quote"][0]["close"]):
         if c is None: continue
-        dt = datetime.datetime.fromtimestamp(t, datetime.UTC).date()
-        out[dt.isocalendar()[:2]] = c
+        dt = datetime.datetime.fromtimestamp(t + 9*3600, datetime.UTC).date()  # KST
+        out[dt.isocalendar()[:2]] = c  # 같은 주 마지막 거래일이 덮어씀
     return out
 
 S = {k: load_fred(k) for k in
      ["SP500","NASDAQCOM","DJIA","DGS10","DGS2","DEXKOUS","DCOILWTICO","VIXCLS"]}
-kospi, kosdaq = load_yahoo("kospi"), load_yahoo("kosdaq")
+_year_arg = int(sys.argv[1])
+kospi = load_yahoo_daily("kospi", _year_arg)
+kosdaq = load_yahoo_daily("kosdaq", _year_arg)
 
 def f(v,d=2): return f"{v:,.{d}f}" if v is not None else "—"
 
