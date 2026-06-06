@@ -16,7 +16,13 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const d = post.data;
 ---
-<BaseLayout title={`${d.title} — 주간 경제 노트`} description={d.summary}>
+<BaseLayout
+  title={`${d.title} — 주간 경제 노트`}
+  description={d.summary}
+  type="article"
+  publishedTime={d.pubDate}
+  keywords={d.keywords}
+>
   <article class="post">
     <h1>{d.title}</h1>
     <div class="post-meta">{d.period} · {d.year}년 {d.week}주차</div>

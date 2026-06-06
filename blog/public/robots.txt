@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hyeokyyun.github.io/econBlog/sitemap-index.xml
